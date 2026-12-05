@@ -1,14 +1,24 @@
-AOC="$HOME/Documents/advent-of-code"
+AOC="$HOME/Documents/code/advent-of-code"
 AOC_COOKIE=$(cat "$AOC/.session" 2>/dev/null)
 
 function aoc-load () {
-  if [ $1 ]
+  local year day day_folder input_file
+
+  if [ "$#" -ge 2 ]
   then
-    curl --cookie "session=$AOC_COOKIE" https://adventofcode.com/$1/day/$2/input > "day$(printf "%02d" $2)_input.txt"
+    year=$1
+    day=$2
   else
-    current_day=$(date +%d)
-    url_day=$(echo $current_day | sed 's/^0//')
-    
-    curl --cookie "session=$AOC_COOKIE" "$(echo `date +https://adventofcode.com/%Y/day`)/$url_day/input" > "day${current_day}_input.txt"
+    year=$(date +%Y)
+    day=$(date +%d)
   fi
+
+  day=$((10#$day))
+  day_folder="$AOC/$year/day$(printf "%02d" "$day")"
+  input_file="$day_folder/day$(printf "%02d" "$day")_input.txt"
+
+  mkdir -p "$day_folder"
+  curl --fail --show-error --cookie "session=$AOC_COOKIE" \
+    "https://adventofcode.com/$year/day/$day/input" \
+    --output "$input_file"
 }
